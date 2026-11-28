@@ -39,7 +39,7 @@ class AvaliacaoCrudController:
     def __init__(self):
         self.repo = AvaliacaoCrudRepository()
 
-    # ------------------------------------------------------------ CRUD
+  
     def criar(self, dados, usuario):
         campos = self._validar(dados)
         if not self._eh_admin(usuario) and \
@@ -78,7 +78,7 @@ class AvaliacaoCrudController:
         self._checar_dono_ou_admin(avaliacao, usuario)
         self.repo.remover(id)
 
-    # ------------------------------------------- associação com questões
+
     def associar_questoes(self, id, dados, usuario):
         """Corpo: {"multipla_escolha":[{"questao_id":1,"valor_questao":2.0}], "abertas":[...]}
         Substitui toda a composição da avaliação."""
@@ -92,7 +92,7 @@ class AvaliacaoCrudController:
         if not isinstance(multipla, list) or not isinstance(abertas, list):
             raise RequisicaoInvalida("'multipla_escolha' e 'abertas' devem ser listas")
 
-        # 1) quantidade informada na avaliação
+    
         if len(multipla) != avaliacao["quantidade_questoes_multipla_escolha"]:
             raise RegraDeNegocio(
                 f"A avaliação exige {avaliacao['quantidade_questoes_multipla_escolha']} questão(ões) de múltipla "
@@ -102,7 +102,7 @@ class AvaliacaoCrudController:
                 f"A avaliação exige {avaliacao['quantidade_questoes_abertas']} questão(ões) aberta(s); "
                 f"foram informadas {len(abertas)}")
 
-        # 2) formato de cada item e valor de cada questão
+    
         itens = []   # (questao_id, valor, tipo_esperado)
         for lista, tipo in ((multipla, TIPO_MC), (abertas, TIPO_ABERTA)):
             for item in lista:
@@ -115,7 +115,6 @@ class AvaliacaoCrudController:
         if len(ids) != len(set(ids)):
             raise RegraDeNegocio("Há questões repetidas na composição da avaliação")
 
-        # 3) questões existem, são da disciplina da avaliação e do tipo correto
         questoes = self.repo.obter_questoes_por_ids(ids)
         for questao_id, _, tipo in itens:
             if questao_id not in questoes:
@@ -128,7 +127,7 @@ class AvaliacaoCrudController:
                     f"A questão {questao_id} é do tipo {q['tipo']}, mas foi enviada na lista "
                     f"de {'múltipla escolha' if tipo == TIPO_MC else 'abertas'}")
 
-        # 4) soma dos valores = valor da avaliação
+       
         if EXIGIR_SOMA_IGUAL_AO_VALOR:
             soma = sum((i[1] for i in itens), Decimal("0"))
             if soma != Decimal(str(avaliacao["valor_avaliacao"])):
@@ -144,7 +143,6 @@ class AvaliacaoCrudController:
         self._checar_dono_ou_admin(avaliacao, usuario)
         self.repo.remover_questoes(id)
 
-    # --------------------------------------------------------- auxiliares
     def _eh_admin(self, usuario):
         return str(usuario["tipo"]).lower() == "admin"
 
