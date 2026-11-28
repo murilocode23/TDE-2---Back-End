@@ -36,7 +36,7 @@ def _commit():
 
 class AvaliacaoCrudRepository:
 
-    # ---------------------------------------------------------- avaliação
+ 
     @staticmethod
     def salvar(d):
         sql = """INSERT INTO avaliacao (curso_id, disciplina_id, semestre, docente,
@@ -81,7 +81,7 @@ class AvaliacaoCrudRepository:
         db.session.execute(text("DELETE FROM avaliacao WHERE id = :id"), {"id": id})
         _commit()
 
-    # ------------------------------------------------- questões associadas
+   
     @staticmethod
     def obter_questoes(avaliacao_id):
         linhas = _linhas(
@@ -116,7 +116,7 @@ class AvaliacaoCrudRepository:
                            {"id": avaliacao_id})
         _commit()
 
-    # ------------------------------ consultas auxiliares (outras tabelas)
+  
     @staticmethod
     def curso_existe(curso_id):
         return len(_linhas("SELECT 1 FROM curso WHERE id = :id", {"id": curso_id})) > 0
