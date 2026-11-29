@@ -15,6 +15,7 @@ def variaveis_ambiente(monkeypatch):
     monkeypatch.setenv("DB_NAME", ":memory:")
     monkeypatch.setenv("JWT_SECRET_KEY", "chave-so-para-testes-com-mais-de-32-bytes-ok")
     monkeypatch.setenv("JWT_EXPIRES_MINUTES", "5")
+    monkeypatch.setenv("SENHA_PADRAO", "senha-padrao-123")
 
 
 @pytest.fixture()
@@ -41,3 +42,16 @@ def cabecalhos(client):
         return {"Authorization": f"Bearer {resposta.get_json()['access_token']}"}
 
     return _fazer_login
+
+
+@pytest.fixture()
+def pasta_templates(app, tmp_path):
+    """Copia os templates de exemplo para uma pasta temporária (os testes podem gravar nela)."""
+    import shutil
+    from pathlib import Path
+
+    origem = Path(app.config["TEMPLATES_DIR"])
+    destino = tmp_path / "templates_pdf"
+    shutil.copytree(origem, destino)
+    app.config["TEMPLATES_DIR"] = str(destino)
+    return destino

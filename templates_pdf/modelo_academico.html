@@ -1,0 +1,35 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2.5cm 2cm; }
+  body { font-family: Times-Roman; font-size: 12pt; }
+  h1 { text-align: center; font-size: 15pt; text-transform: uppercase; }
+  h2 { font-size: 12pt; border-bottom: 1px solid #000; margin-top: 14pt; }
+  .info { text-align: center; font-size: 10pt; }
+</style>
+</head>
+<body>
+  <h1>Centro Universitário - Avaliação {{ avaliacao.tipo }}</h1>
+  <p class="info">
+    {{ avaliacao.curso }} | {{ avaliacao.disciplina }} | {{ avaliacao.semestre }}<br>
+    Docente: {{ avaliacao.docente }} | Data: {{ avaliacao.data_avaliacao }} | Valor total: {{ avaliacao.valor }}
+  </p>
+  <p>Aluno(a): ________________________________________ Nota: ________</p>
+
+  {% if questoes_multipla_escolha %}
+  <h2>Parte I - Questões de múltipla escolha</h2>
+  {% for q in questoes_multipla_escolha %}
+    <p><b>Questão {{ q.numero }}</b> ({{ q.valor }}) - {{ q.descricao }}
+    {% for o in q.opcoes %}<br>{{ o.letra }}) {{ o.descricao }}{% endfor %}</p>
+  {% endfor %}
+  {% endif %}
+
+  {% if questoes_abertas %}
+  <h2>Parte II - Questões abertas</h2>
+  {% for q in questoes_abertas %}
+    <p><b>Questão {{ q.numero }}</b> ({{ q.valor }}) - {{ q.descricao }}<br><br>________________________________________________<br><br>________________________________________________</p>
+  {% endfor %}
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,35 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: Helvetica; font-size: 11pt; }
+  h1 { text-align: center; font-size: 16pt; margin-bottom: 4pt; }
+  .cabecalho { border: 1px solid #000; padding: 6pt; margin-bottom: 12pt; }
+  .questao { margin-top: 10pt; }
+  .valor { font-size: 9pt; color: #444; }
+  .linha { border-bottom: 1px solid #888; height: 16pt; }
+</style>
+</head>
+<body>
+  <h1>{{ avaliacao.tipo }} - {{ avaliacao.disciplina }}</h1>
+  <div class="cabecalho">
+    <b>Curso:</b> {{ avaliacao.curso }}<br>
+    <b>Disciplina:</b> {{ avaliacao.disciplina }}<br>
+    <b>Docente:</b> {{ avaliacao.docente }} &nbsp; <b>Semestre:</b> {{ avaliacao.semestre }}<br>
+    <b>Data:</b> {{ avaliacao.data_avaliacao }} &nbsp; <b>Valor:</b> {{ avaliacao.valor }}<br>
+    <b>Aluno:</b> ______________________________________________
+  </div>
+
+  {% for q in questoes %}
+  <div class="questao">
+    <b>{{ q.numero }}.</b> {{ q.descricao }} <span class="valor">({{ q.valor }} pts)</span>
+    {% if q.tipo == "múltipla escolha" %}
+      {% for o in q.opcoes %}<br>&nbsp;&nbsp;( ) {{ o.letra }}) {{ o.descricao }}{% endfor %}
+    {% else %}
+      <div class="linha"></div><div class="linha"></div><div class="linha"></div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</body>
+</html>
