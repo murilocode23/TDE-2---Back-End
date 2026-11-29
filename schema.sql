@@ -175,8 +175,8 @@ INSERT INTO avaliacao_questao (id, avaliacao_id, questao_id, valor_questao) VALU
 (3, 2, 3, 10);
 
 INSERT INTO template (id, nome, nome_arquivo) VALUES
-(1, 'Modelo padrão de avaliação', 'modelo_avaliacao.docx'),
-(2, 'Modelo de avaliação acadêmica', 'modelo_academico.docx');
+(1, 'Modelo padrão de avaliação', 'modelo_avaliacao.html'),
+(2, 'Modelo de avaliação acadêmica', 'modelo_academico.html');
 
 INSERT INTO usuario_curso (usuario_id, curso_id) VALUES
 (2, 1),

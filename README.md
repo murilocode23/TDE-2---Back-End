@@ -125,18 +125,50 @@ def criar():
 Pronto: o arquivo `*_service.py` com `bp` é **registrado automaticamente**.
 4. Escreva testes em `tests/test_<modulo>.py` (veja `tests/test_avaliacoes_listagem.py` como modelo).
 
-## Quem faz o quê
+## Endpoints (todos exigem `Authorization: Bearer <token>`, exceto o login)
 
-| Pessoa    | Módulo | Arquivos que ela cria/edita |
-|-----------|--------|-----------------------------|
-| Murilo    | Base, login JWT, permissões, paginação e **4 listagens de avaliações** (prontos) | `security/`, `utils/`, `avaliacao_listagem_*` |
-| Stephanie | CRUD de avaliações + associação às questões | `avaliacao_controller.py`, `avaliacao_service.py` |
-| Allan     | Usuários: criar, atualizar, remover, listar, resetar e redefinir senha | `usuario_controller.py`, `usuario_service.py` |
-| Lucas     | Cursos e disciplinas (CRUD, listagens, disciplinas por curso) | `curso_*`, `disciplina_*` |
-| Felipe    | Questões (CRUD + listagem por disciplina), associação usuário↔curso/disciplina, ajuste do SQL | `questao_*`, `schema.sql` |
-| Açucena   | Templates (CRUD) + geração do PDF a partir do template + testes no Postman | `template_*`, `avaliacao_pdf_*` |
+Todas as listagens são paginadas (`?page=1&per_page=10`). Erros voltam como `{"erro": "..."}`.
 
-> Para a senha padrão do reset (Allan), use `current_app.config["SENHA_PADRAO"]` (vem do `.env`).
+| Módulo | Endpoints | Quem pode |
+|---|---|---|
+| Auth | `POST /auth/login`, `GET /auth/me` | login é público |
+| Usuários | `POST /usuarios`, `GET /usuarios`, `DELETE /usuarios/<id>`, `POST /usuarios/<id>/resetar-senha` | admin |
+| | `GET /usuarios/<id>` | o próprio ou admin |
+| | `PUT /usuarios/<id>` (nome/email), `PUT /usuarios/minha-senha` | só o próprio usuário |
+| Associações | `PUT /usuarios/<id>/disciplinas`, `PUT /usuarios/<id>/cursos` | admin |
+| | `GET /usuarios/<id>/disciplinas`, `GET /usuarios/<id>/cursos` | o próprio ou admin |
+| Cursos | `GET /cursos`, `GET /cursos/<id>`, `GET /cursos/<id>/disciplinas` | qualquer logado |
+| | `POST /cursos`, `PUT /cursos/<id>`, `DELETE /cursos/<id>` | admin |
+| Disciplinas | `GET /disciplinas`, `GET /disciplinas/<id>` | qualquer logado |
+| | `POST /disciplinas`, `PUT /disciplinas/<id>`, `DELETE /disciplinas/<id>` | admin |
+| Questões | `POST /questoes` (autor associado), `PUT/DELETE /questoes/<id>` (autor da questão ou admin), `GET /disciplinas/<id>/questoes` (associado) | ver docs/ |
+| Avaliações (CRUD) | `POST /avaliacoes`, `GET/PUT/DELETE /avaliacoes/<id>` | autor associado à disciplina (ou admin); dono ou admin |
+| | `PUT/DELETE /avaliacoes/<id>/questoes` (associação com valor da questão) | dono ou admin |
+| Avaliações (listagens) | `GET /avaliacoes`, `GET /disciplinas/<id>/avaliacoes` | admin |
+| | `GET /avaliacoes/minhas`, `GET /disciplinas/<id>/avaliacoes/minhas` | autor |
+| Templates | `GET /templates`, `GET /templates/<id>` | qualquer logado |
+| | `POST /templates`, `PUT /templates/<id>`, `DELETE /templates/<id>` | admin |
+| PDF | `GET /avaliacoes/<id>/pdf?template_id=<id>` | só o autor da avaliação |
+
+### Templates de PDF
+Cada template é um arquivo **HTML com sintaxe Jinja2** dentro de `templates_pdf/` (pasta configurável por `TEMPLATES_DIR`).
+O admin pode cadastrar um template referenciando um arquivo existente ou enviando o texto em `conteudo`.
+Variáveis disponíveis: `avaliacao.*` (curso, disciplina, semestre, docente, data_avaliacao, tipo, valor…),
+`questoes`, `questoes_multipla_escolha`, `questoes_abertas` (cada uma com `numero`, `descricao`, `valor`, `tipo`, `opcoes[letra, descricao]`).
+O gabarito não é exposto. Exemplos: `templates_pdf/modelo_avaliacao.html` e `modelo_academico.html`.
+
+## Estrutura dos módulos
+
+| Módulo | Arquivos |
+|---|---|
+| Base, login, permissões, paginação, listagens de avaliações | `security/`, `utils/`, `avaliacao_listagem_*` |
+| CRUD de avaliações + associação às questões | `avaliacao_crud_*` |
+| Usuários | `usuario_*` |
+| Cursos e disciplinas | `curso_*`, `disciplina_*` |
+| Questões e associação usuário↔curso/disciplina | `questao_*`, `associacao_*`, `usuario_associacao_service.py` |
+| Templates e PDF | `template_*`, `avaliacao_pdf_*` |
+
+> Reset de senha: a senha padrão vem de `SENHA_PADRAO` no `.env`.
 
 ## Pontos para o grupo decidir/confirmar
 
@@ -146,5 +178,8 @@ Pronto: o arquivo `*_service.py` com `bp` é **registrado automaticamente**.
 2. **SGBD:** o `schema.sql` usa `INTEGER PRIMARY KEY` (autoincrementa no SQLite). Se o grupo
    escolher MySQL ou PostgreSQL, troque por `AUTO_INCREMENT` / `SERIAL`, preencha `DB_*` no
    `.env` e instale o driver (`pymysql` ou `psycopg2-binary`).
-3. **Confirmar com o professor** se o TDE2 e a AV2 entram juntos na entrega de 29/11 (os dois
-   PDFs descrevem funcionalidades diferentes, com o mesmo prazo).
+3. **Entrega:** os dois PDFs (TDE-Backend e backend-AV2) têm o mesmo prazo: entrega em 29/11/2026 às 23:59
+   e apresentação em 01/12/2026 (a apresentação vale nota individual).
+4. **Soma dos valores das questões:** o enunciado não diz que a soma deve ser igual ao valor da avaliação (só
+   a quantidade de associações e o valor de cada questão). Hoje a API **exige** a igualdade
+   (`EXIGIR_SOMA_IGUAL_AO_VALOR = True` em `avaliacao_crud_controller.py`). Confirmar com o professor; se não valer, mude para `False`.

@@ -5,11 +5,14 @@ REGRA DO PROFESSOR: url, nome do banco, usuário e senha NÃO podem ficar fixos
 no código. Tudo é lido de variáveis de ambiente (arquivo .env vai ser desenvolvido).
 """
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
 
 load_dotenv()
+
+PASTA_TEMPLATES_PADRAO = Path(__file__).resolve().parent.parent / "templates_pdf"
 
 
 class ConfigError(RuntimeError):
@@ -54,3 +57,5 @@ class Config:
         self.JWT_EXPIRES_MINUTES = int(os.getenv("JWT_EXPIRES_MINUTES", "60"))
         # Senha usada no reset feito por admin (opcional até alguém precisar dela)
         self.SENHA_PADRAO = os.getenv("SENHA_PADRAO") or None
+        # Pasta onde ficam os arquivos de template (HTML) usados na geração do PDF
+        self.TEMPLATES_DIR = os.getenv("TEMPLATES_DIR") or str(PASTA_TEMPLATES_PADRAO)
