@@ -1,5 +1,4 @@
-"""Acesso ao banco para o CRUD de avaliações e a associação com questões.
-SQL puro via db.session, com os nomes de tabelas/colunas do schema.sql."""
+
 from sqlalchemy import bindparam, text
 
 from app.extensions import db
