@@ -1,7 +1,4 @@
-"""Regras de negócio do CRUD de avaliações e da associação com questões (Stephanie).
-As listagens ficam em avaliacao_listagem_controller.py (Murilo).
-A camada de endpoints/permissões está em app/services/avaliacao_crud_service.py.
-Os erros vêm de app/errors.py e são convertidos em JSON pelo handler global."""
+
 import unicodedata
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -18,8 +15,7 @@ TIPOS_AVALIACAO = [
 TIPO_MC = "MULTIPLA_ESCOLHA"
 TIPO_ABERTA = "ABERTA"
 
-# O enunciado não diz que a soma dos valores das questões deve ser igual ao
-# valor da avaliação. Confirmar com o professor; se não valer, deixar False.
+
 EXIGIR_SOMA_IGUAL_AO_VALOR = True
 
 CAMPOS_OBRIGATORIOS = ["curso_id", "disciplina_id", "semestre", "docente",
